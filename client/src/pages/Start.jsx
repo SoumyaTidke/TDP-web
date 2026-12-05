@@ -9,6 +9,7 @@ import StepDraft from "../components/wizard/StepDraft";
 import StepChecklist from "../components/wizard/StepChecklist";
 import StepFile from "../components/wizard/StepFile";
 import { buildDraft } from "../lib/draftBuilder";
+import { useAuth } from "../context/authContext";
 
 const KEY = "cj-wizard"; // sessionStorage: cleared when the tab closes
 const emptyData = {
@@ -68,7 +69,9 @@ export default function Start() {
       ticked: s.ticked.includes(id) ? s.ticked.filter((x) => x !== id) : [...s.ticked, id],
     }));
 
-  const { step, data, signedIn } = state;
+  const { user } = useAuth();
+  const signedIn = !!user;
+  const { step, data } = state;
   const stepNames = t("wizard.steps", { returnObjects: true });
 
   return (
@@ -79,16 +82,7 @@ export default function Start() {
         <p className="text-muted">{t("wz.intro")}</p>
       </header>
 
-      {/* TEMPORARY: removed in Stage 5 when real login exists */}
-      <label className="flex w-fit items-center gap-2 rounded-input border border-dashed border-line px-3 py-2 text-sm text-muted">
-        <input
-          type="checkbox"
-          checked={signedIn}
-          onChange={(e) => update({ signedIn: e.target.checked })}
-          className="h-4 w-4 accent-[var(--primary)]"
-        />
-        Test mode (removed later): pretend I am signed in
-      </label>
+      
 
       <Stepper steps={stepNames} current={step} />
 
@@ -156,7 +150,7 @@ export default function Start() {
               signedIn={signedIn}
               onBack={() => go(4)}
               onRestart={() => {
-                setState({ ...empty, signedIn });
+                setState(empty);
                 window.scrollTo({ top: 0 });
               }}
             />

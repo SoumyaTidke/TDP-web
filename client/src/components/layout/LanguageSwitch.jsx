@@ -14,7 +14,7 @@ export default function LanguageSwitch() {
       lang={isHindi ? "en" : "hi"}
     >
       <Languages size={20} aria-hidden="true" />
-      <span>{isHindi ? "English" : "हिन्दी"}</span>
+      <span className="hidden sm:inline">{isHindi ? "English" : "हिन्दी"}</span>
     </button>
   );
 }
