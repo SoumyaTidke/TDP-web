@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Dark mode is switched by adding class "dark" on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Colour tokens: light ---------- */
+:root {
+  --primary: #0f4c5c;
+  --cta: #e36414;
+  --success: #2e7d32;
+  --warning: #f9a825;
+  --danger: #c62828;
+  --page: #f7f9fb;
+  --surface: #ffffff;
+  --ink: #1b2a33;
+  --muted: #5b6b75;
+  --line: #dde4e8;
+}
+
+/* ---------- Colour tokens: dark ---------- */
+.dark {
+  --primary: #4fb3c8;
+  --cta: #f28c4a;
+  --success: #66bb6a;
+  --warning: #ffca4d;
+  --danger: #ef5350;
+  --page: #0e1a20;
+  --surface: #16262e;
+  --ink: #e6eef2;
+  --muted: #9db0ba;
+  --line: #2a3e48;
+}
+
+/* ---------- Make tokens usable as Tailwind classes ---------- */
+/* e.g. bg-page, bg-surface, text-ink, text-muted, border-line, bg-primary, bg-cta */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-cta: var(--cta);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+
+  --radius-input: 8px;
+  --radius-card: 16px;
+
+  --shadow-s1: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-s2: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-s3: 0 12px 28px rgb(0 0 0 / 0.12);
+}
+
+/* ---------- Base styles ---------- */
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  line-height: 1.25;
+}
+
+/* Hindi text uses Devanagari font */
+:lang(hi) {
+  font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+}
+
+/* Visible 2px focus ring (accessibility) */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Reusable button + input styles ---------- */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-input);
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--surface);
+  }
+  .btn-cta {
+    background: var(--cta);
+    color: #1b1b1b;
+  }
+  .btn-outline {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .btn:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+  .input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-input);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-s1);
+    padding: 1.25rem;
+  }
+}
