@@ -9,6 +9,7 @@ import Faq from "./pages/Faq";
 import ErrorPage from "./pages/ErrorPage";
 import Placeholder from "./pages/Placeholder";
 import ComponentsDemo from "./pages/ComponentsDemo";
+import Start from "./pages/Start";
 
 export default function App() {
   return (
@@ -26,7 +27,7 @@ export default function App() {
         <Route path="/500" element={<ErrorPage type="server" />} />
 
         {/* Built in later stages */}
-        <Route path="/start" element={<Placeholder title="Start complaint" />} />
+        <Route path="/start" element={<Start />} />
         <Route path="/cases" element={<Placeholder title="My cases" />} />
         <Route path="/components-demo" element={<ComponentsDemo />} />
 
