@@ -1,21 +1,23 @@
 import { NavLink } from "react-router-dom";
 import { Home, Scale, FilePlus2, FolderOpen } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const tabs = [
-  { to: "/", label: "Home", Icon: Home },
-  { to: "/rights", label: "Rights", Icon: Scale },
-  { to: "/start", label: "Start", Icon: FilePlus2 },
-  { to: "/cases", label: "Cases", Icon: FolderOpen },
+  { to: "/", key: "nav.home", Icon: Home },
+  { to: "/rights", key: "nav.rightsShort", Icon: Scale },
+  { to: "/start", key: "nav.start", Icon: FilePlus2 },
+  { to: "/cases", key: "nav.cases", Icon: FolderOpen },
 ];
 
 export default function BottomTabs() {
+  const { t } = useTranslation();
   return (
     <nav
-      aria-label="Bottom navigation"
+      aria-label={t("nav.bottom")}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden"
     >
       <ul className="grid grid-cols-4">
-        {tabs.map(({ to, label, Icon }) => (
+        {tabs.map(({ to, key, Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -27,7 +29,7 @@ export default function BottomTabs() {
               }
             >
               <Icon size={22} aria-hidden="true" />
-              {label}
+              {t(key)}
             </NavLink>
           </li>
         ))}

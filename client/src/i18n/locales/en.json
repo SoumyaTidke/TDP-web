@@ -1,0 +1,217 @@
+{
+  "nav": {
+    "home": "Home",
+    "howItWorks": "How it works",
+    "rights": "Know your rights",
+    "rightsShort": "Rights",
+    "whereToComplain": "Where to complain",
+    "faq": "FAQ",
+    "startComplaint": "Start complaint",
+    "start": "Start",
+    "cases": "Cases",
+    "main": "Main",
+    "bottom": "Bottom navigation",
+    "skip": "Skip to main content",
+    "language": "Change language"
+  },
+  "footer": {
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms and disclaimer",
+    "label": "Footer",
+    "disclaimerLabel": "Disclaimer: ",
+    "disclaimer": "C-Justice is an information and drafting aid. It does not file complaints, give legal advice, or promise any outcome."
+  },
+  "home": {
+    "tagline": "Prepare your e-commerce complaint with confidence",
+    "ctaStart": "Start your complaint",
+    "ctaRights": "Know your rights",
+    "problemsTitle": "What went wrong with your order?",
+    "problemsIntro": "We help with these common problems:",
+    "stepsTitle": "How it works in 3 steps",
+    "steps": [
+      { "title": "Tell us what went wrong", "text": "Answer a few simple questions about your order." },
+      { "title": "Get a draft complaint", "text": "We build a clear, polite draft that you can edit." },
+      { "title": "Collect evidence and escalate", "text": "Follow the checklist and learn where to go next." }
+    ]
+  },
+  "how": {
+    "title": "How it works",
+    "intro": "C-Justice takes you from a problem to a ready-to-review complaint in six steps.",
+    "steps": [
+      { "title": "Issue", "text": "Choose the kind of problem you had." },
+      { "title": "Details", "text": "Enter the platform, order ID, amount, date and what happened." },
+      { "title": "Review", "text": "Check everything before the draft is created." },
+      { "title": "Draft", "text": "Get a rule-based complaint draft. You can edit it. Signed-in users see the full draft." },
+      { "title": "Checklist", "text": "See which evidence to collect, such as invoices, photos and chats." },
+      { "title": "File", "text": "See where to complain and get a paste-ready pack. You submit it yourself." }
+    ],
+    "limitsTitle": "What C-Justice does not do",
+    "limits": [
+      "It does not file complaints for you.",
+      "It does not give legal advice.",
+      "It does not promise any outcome."
+    ],
+    "cta": "Start your complaint"
+  },
+  "where": {
+    "title": "Where to complain",
+    "intro": "Most people move through three channels, in this order.",
+    "expectLabel": "What to expect",
+    "openSite": "Open official site",
+    "channels": [
+      {
+        "name": "1. Seller or platform",
+        "tag": "Start here",
+        "text": "Write to the seller or the platform's grievance officer first. Keep a copy of every message.",
+        "expect": "Under the E-Commerce Rules, 2020, a grievance officer should acknowledge a complaint within 48 hours and resolve it within one month. Check the platform's own page for the officer's details."
+      },
+      {
+        "name": "2. National Consumer Helpline (1915)",
+        "tag": "If the seller does not help",
+        "text": "Call 1915 or use the helpline's official website. The helpline contacts the company to try to settle your complaint.",
+        "expect": "It tries to get the company to respond. It is not a court, and the result depends on the company."
+      },
+      {
+        "name": "3. e-Jagriti (Consumer Commission)",
+        "tag": "If it is still not solved",
+        "text": "You can file a case with the Consumer Commission online through the e-Jagriti portal.",
+        "expect": "Prepare your documents and complaint first. A time limit applies (generally two years from when the problem arose), so check the official site. For high-value disputes, consider advice from a qualified person."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      { "id": "f1", "q": "Does C-Justice file my complaint?", "a": "No. C-Justice helps you prepare. You check every detail and submit the complaint yourself on the official channel." },
+      { "id": "f2", "q": "Is this legal advice?", "a": "No. C-Justice gives general information and a drafting aid only. For advice about your own case, speak to a qualified lawyer or a consumer organisation." },
+      { "id": "f3", "q": "Is it free?", "a": "The guest features are free to use, and signing in is free too." },
+      { "id": "f4", "q": "How long do I have to complain?", "a": "The Consumer Protection Act, 2019 generally allows two years from when the problem arose. Please confirm the limit for your case on the official sources." },
+      { "id": "f5", "q": "What if the seller does not reply?", "a": "Escalate step by step: the seller or platform first, then the National Consumer Helpline (1915), then e-Jagriti. Keep all your evidence." },
+      { "id": "f6", "q": "Do I need a lawyer?", "a": "Many people prepare their own consumer complaint. For high-value or complicated disputes, consider asking a qualified lawyer." }
+    ]
+  },
+  "about": {
+    "title": "About C-Justice",
+    "intro": "C-Justice is a student-built guide that helps Indian consumers understand their rights and prepare e-commerce complaints.",
+    "sections": [
+      { "h": "Our aim", "p": "Many people do not complain because the process feels confusing. We explain your rights in simple words, help you write a clear draft, and show where to go next." },
+      { "h": "What we are not", "p": "We are not a law firm and not a government service. We do not file complaints, give legal advice, or promise any result." }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Questions, corrections or feedback are welcome.",
+    "sections": [
+      { "h": "Email", "p": "your-email@example.com (replace this with your real contact address)" },
+      { "h": "Spotted wrong information?", "p": "Please tell us which page it is on. We review rights content regularly and show a last-reviewed date." }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "This is a draft summary. Have it reviewed before you launch the site.",
+    "sections": [
+      { "h": "Guests", "p": "You can use the guest features without an account. Guest use is anonymous." },
+      { "h": "Signed-in users", "p": "Drafts are saved only if you agree. Saved drafts are stored in encrypted form, and you can delete them at any time." },
+      { "h": "Your data", "p": "You can export or delete your data. We only collect anonymous usage statistics to improve the site." }
+    ]
+  },
+  "terms": {
+    "title": "Terms and disclaimer",
+    "intro": "Please read this before using C-Justice.",
+    "sections": [
+      { "h": "Information only", "p": "C-Justice is an information and drafting aid. It is not legal advice." },
+      { "h": "No filing, no promises", "p": "We do not file complaints for you and we cannot promise any outcome. You are responsible for checking every detail before you submit anything." },
+      { "h": "Check official sources", "p": "Laws, portals and time limits can change. Always confirm details on the official websites." }
+    ]
+  },
+  "errors": {
+    "notFound": { "title": "404: Page not found", "text": "The page you are looking for does not exist or has moved." },
+    "server": { "title": "500: Something went wrong", "text": "Our side had a problem. Please try again in a moment." },
+    "back": "Go to home"
+  },
+  "wizard": {
+    "steps": ["Issue", "Details", "Review", "Draft", "Checklist", "File"],
+    "fields": {
+      "disputeType": "Type of problem",
+      "platform": "Platform",
+      "orderId": "Order ID",
+      "amount": "Amount (₹)",
+      "purchaseDate": "Purchase date",
+      "name": "Your name",
+      "description": "Describe the problem",
+      "next": "Next",
+      "back": "Back",
+      "createDraft": "Create draft"
+    },
+    "disputeTypes": {
+      "damaged": "Damaged or defective product",
+      "notDelivered": "Product not delivered",
+      "refund": "Refund denied or delayed",
+      "wrongItem": "Wrong item received",
+      "misleading": "Misleading listing"
+    }
+  },
+  "rightsPage": {
+    "title": "Know your rights",
+    "intro": "The Consumer Protection Act, 2019 (Section 2(9)) describes six consumer rights. Tap a card to read more.",
+    "note": "General information only, not legal advice.",
+    "reviewed": "Last reviewed",
+    "quizTitle": "Test yourself: 5-question quiz",
+    "question": "Question",
+    "of": "of",
+    "check": "Check answer",
+    "next": "Next question",
+    "seeScore": "See score",
+    "score": "Your score",
+    "outOf": "out of",
+    "restart": "Try again",
+    "correct": "Correct!",
+    "wrong": "Not quite."
+  },
+  "rights": {
+    "items": [
+      { "id": "r1", "title": "Right to safety", "text": "Protection against goods and services that are hazardous to life and property.", "example": "Example: a phone charger sold online that overheats and catches fire." },
+      { "id": "r2", "title": "Right to be informed", "text": "The right to know the quality, quantity, potency, purity, standard and price of goods or services.", "example": "Example: a listing must clearly show the real size, material and total price." },
+      { "id": "r3", "title": "Right to choose", "text": "The right, where possible, to access a variety of goods and services at competitive prices.", "example": "Example: you can compare prices and options from different sellers." },
+      { "id": "r4", "title": "Right to be heard", "text": "The right to have your interests given due consideration at the appropriate forums.", "example": "Example: your complaint should be heard by the seller, the helpline or a Consumer Commission." },
+      { "id": "r5", "title": "Right to seek redressal", "text": "The right to seek redressal against unfair or restrictive trade practices and unscrupulous exploitation.", "example": "Example: asking for a repair, replacement or refund when you get a faulty or wrong item." },
+      { "id": "r6", "title": "Right to consumer awareness", "text": "The right to learn about your rights and the remedies available to you as a consumer.", "example": "Example: learning how to prepare a complaint, which is what this site is for." }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "q": "Which main law protects consumers in India?",
+        "options": ["Consumer Protection Act, 2019", "Companies Act, 2013", "Motor Vehicles Act", "Post Office Act"],
+        "answer": 0,
+        "explain": "E-commerce complaints fall under the Consumer Protection Act, 2019 and the E-Commerce Rules, 2020."
+      },
+      {
+        "q": "What is the number of the National Consumer Helpline (NCH)?",
+        "options": ["100", "1915", "108", "1098"],
+        "answer": 1,
+        "explain": "The National Consumer Helpline number is 1915."
+      },
+      {
+        "q": "Under the E-Commerce Rules, 2020, how soon should a grievance officer acknowledge your complaint?",
+        "options": ["48 hours", "7 days", "30 days", "There is no time limit"],
+        "answer": 0,
+        "explain": "The rules expect acknowledgement within 48 hours and resolution within one month."
+      },
+      {
+        "q": "Which of these is useful evidence for a complaint?",
+        "options": ["Order ID, invoice, photos and chat screenshots", "Only your memory", "Nothing, the portal collects it", "Only a friend's opinion"],
+        "answer": 0,
+        "explain": "Keep the order confirmation, invoice, photos or videos of the problem, and your messages with the seller."
+      },
+      {
+        "q": "Does C-Justice file complaints for you?",
+        "options": ["Yes, automatically", "No, you check and submit it yourself", "Only if you pay", "Only on mobile"],
+        "answer": 1,
+        "explain": "C-Justice only helps you prepare. You always check and submit the complaint yourself."
+      }
+    ]
+  }
+}
