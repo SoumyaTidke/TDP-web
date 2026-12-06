@@ -1,0 +1,39 @@
+from flask import Blueprint, jsonify
+
+from ..content_data import (
+    CHANNELS,
+    CHECKLIST_COMMON,
+    CHECKLIST_SPECIFIC,
+    RIGHTS,
+    RIGHTS_REVIEWED,
+)
+from ..security import current_user, error
+from ..validation import DISPUTE_TYPES
+
+bp = Blueprint("info", __name__, url_prefix="/api/v1")
+
+
+@bp.get("/rights")
+def rights():
+    return jsonify(reviewed=RIGHTS_REVIEWED, items=RIGHTS)
+
+
+@bp.get("/checklists/<dispute_type>")
+def checklist(dispute_type):
+    if dispute_type not in DISPUTE_TYPES:
+        return error("Unknown type of problem", 404)
+    specific = CHECKLIST_SPECIFIC[dispute_type]
+    total = len(CHECKLIST_COMMON) + len(specific)
+
+    # Guests only learn how many items there are
+    if current_user() is None:
+        return jsonify(gated=True, total=total)
+    return jsonify(gated=False, total=total, common=CHECKLIST_COMMON, specific=specific)
+
+
+@bp.get("/channels/<dispute_type>")
+def channels(dispute_type):
+    if dispute_type not in DISPUTE_TYPES:
+        return error("Unknown type of problem", 404)
+    items = [{**c, "recommended": i == 0} for i, c in enumerate(CHANNELS)]
+    return jsonify(disputeType=dispute_type, items=items)

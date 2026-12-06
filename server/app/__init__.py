@@ -1,0 +1,67 @@
+import os
+from datetime import timedelta
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify
+from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
+
+from .extensions import db, limiter
+
+
+def create_app(test_config=None):
+    load_dotenv()
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.environ.get("SECRET_KEY"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///c_justice.db"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+        MAX_CONTENT_LENGTH=64 * 1024,  # reject requests bigger than 64 KB
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set it.")
+
+    # Only the website's address may call the API from a browser
+    origins = [
+        o.strip()
+        for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+        if o.strip()
+    ]
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": origins}},
+        supports_credentials=True,
+        allow_headers=["Content-Type", "X-CSRF-Token"],
+    )
+
+    db.init_app(app)
+    limiter.init_app(app)
+
+    from . import models  # noqa: F401  (registers the tables)
+    from .security import init_security
+
+    init_security(app)
+
+    from .routes import auth, cases, drafts, info, reminders
+
+    for module in (auth, drafts, info, cases, reminders):
+        app.register_blueprint(module.bp)
+
+    @app.errorhandler(HTTPException)
+    def http_error(e):
+        if e.code == 429:
+            message = "Too many requests. Please wait a moment and try again."
+        else:
+            message = e.name
+        return jsonify(error=message), e.code
+
+    with app.app_context():
+        db.create_all()
+
+    return app

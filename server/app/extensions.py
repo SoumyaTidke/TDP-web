@@ -1,0 +1,12 @@
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+# In-memory counters are fine for development. Use Redis in production.
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=["300 per hour"],
+    storage_uri="memory://",
+)
