@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -10,7 +11,9 @@ export default function ThemeToggle() {
     document.documentElement.classList.toggle("dark", dark);
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch (e) {}
+    } catch {
+      // Ignore storage errors when localStorage is unavailable.
+    }
   }, [dark]);
 
   return (

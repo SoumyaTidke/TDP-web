@@ -25,8 +25,8 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    if not app.config.get("SECRET_KEY"):
-        raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set it.")
+    if app.config.get("SECRET_KEY") in (None, "", "change-me"):
+        raise RuntimeError("SECRET_KEY is missing or still 'change-me'. Set a long random value in .env.")
     if not app.config.get("DRAFT_KEY"):
         raise RuntimeError("DRAFT_KEY is missing. See .env.example.")
     init_crypto(app)

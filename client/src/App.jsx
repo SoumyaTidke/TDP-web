@@ -19,7 +19,7 @@ import CaseDetail from "./pages/CaseDetail";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
 import ErrorPage from "./pages/ErrorPage";
-import ComponentsDemo from "./pages/ComponentsDemo";
+
 import AdminOverview from "./pages/admin/Overview";
 import AdminContent from "./pages/admin/Content";
 import AdminFeedback from "./pages/admin/Feedback";
@@ -45,7 +45,6 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/500" element={<ErrorPage type="server" />} />
-        <Route path="/components-demo" element={<ComponentsDemo />} />
 
         {/* Signed-in only */}
         <Route element={<RequireAuth />}>

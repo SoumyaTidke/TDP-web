@@ -1,9 +1,11 @@
-import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import FormField from "../ui/FormField";
+import ErrorSummary from "../ui/ErrorSummary";
 import { PLATFORMS } from "../../config/wizard";
 
 export default function StepDetails({ data, onSave, onBack }) {
@@ -27,7 +29,8 @@ export default function StepDetails({ data, onSave, onBack }) {
   const {
     register,
     handleSubmit,
-    watch,
+    setFocus,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
@@ -42,12 +45,50 @@ export default function StepDetails({ data, onSave, onBack }) {
     },
   });
 
-  const descLength = (watch("description") || "").length;
+  const description = useWatch({
+    control,
+    name: "description",
+    defaultValue: data.description || "",
+  });
+
+  // After a failed submit, show the summary and move keyboard focus to it
+  const summaryRef = useRef(null);
+  const [tries, setTries] = useState(0);
+
+  useEffect(() => {
+    if (tries > 0) summaryRef.current?.focus();
+  }, [tries]);
+
+  const labels = {
+    platform: t("wizard.fields.platform"),
+    orderId: t("wizard.fields.orderId"),
+    amount: t("wizard.fields.amount"),
+    purchaseDate: t("wizard.fields.purchaseDate"),
+    name: t("wizard.fields.name"),
+    description: t("wizard.fields.description"),
+  };
+
+  const items =
+    tries > 0
+      ? Object.entries(errors).map(([name, e]) => ({
+          name,
+          label: labels[name] || name,
+          message: e.message,
+        }))
+      : [];
+
+  const descLength = (description || "").length;
   const today = new Date().toISOString().split("T")[0];
   const optional = ` (${t("wz.optional")})`;
 
   return (
-    <form onSubmit={handleSubmit(onSave)} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit(onSave, () => setTries((n) => n + 1))}
+      noValidate
+      className="space-y-5"
+    >
+      <ErrorSummary ref={summaryRef} items={items} onPick={setFocus} />
+
       <datalist id="platforms">
         {PLATFORMS.map((p) => (
           <option key={p} value={p} />
@@ -79,6 +120,7 @@ export default function StepDetails({ data, onSave, onBack }) {
           error={errors.amount?.message}
           {...register("amount")}
         />
+
         <FormField
           label={t("wizard.fields.purchaseDate") + optional}
           type="date"
@@ -104,6 +146,7 @@ export default function StepDetails({ data, onSave, onBack }) {
           error={errors.description?.message}
           {...register("description")}
         />
+
         <p className="mt-1 text-xs text-muted">
           {descLength} / 2000 {t("wz.chars")}
         </p>
@@ -113,6 +156,7 @@ export default function StepDetails({ data, onSave, onBack }) {
         <button type="button" className="btn btn-outline" onClick={onBack}>
           {t("wizard.fields.back")}
         </button>
+
         <button type="submit" className="btn btn-primary">
           {t("wizard.fields.next")}
         </button>

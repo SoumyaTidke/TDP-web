@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Breadcrumbs from "../components/ui/Breadcrumbs";
@@ -27,8 +28,8 @@ const empty = {
   step: 0,
   data: emptyData,
   subject: "",
-  preview: "", // guests get this from the server
-  draftText: "", // signed-in users get this from the server
+  preview: "",
+  draftText: "",
   problem: "",
   relief: "",
   ticked: [],
@@ -42,13 +43,20 @@ function load() {
       const saved = JSON.parse(raw);
       return { ...empty, ...saved, data: { ...emptyData, ...saved.data } };
     }
-  } catch (e) {
+  } catch {
     /* ignore */
   }
   return empty;
 }
 
-const TITLE_KEYS = ["issueTitle", "detailsTitle", "reviewTitle", "draftTitle", "checklistTitle", "fileTitle"];
+const TITLE_KEYS = [
+  "issueTitle",
+  "detailsTitle",
+  "reviewTitle",
+  "draftTitle",
+  "checklistTitle",
+  "fileTitle",
+];
 
 export default function Start() {
   const { t } = useTranslation();
@@ -68,32 +76,36 @@ export default function Start() {
   useEffect(() => {
     try {
       sessionStorage.setItem(KEY, JSON.stringify(state));
-    } catch (e) {
+    } catch {
       /* ignore */
     }
   }, [state]);
 
-  // Move keyboard focus to the step heading when the step changes
-    // Count one anonymous "wizard started" per browser tab session
+  // Count one anonymous "wizard started" per browser tab session
   useEffect(() => {
     try {
       if (sessionStorage.getItem("cj-tracked-start")) return;
       sessionStorage.setItem("cj-tracked-start", "1");
-    } catch (e) {
+    } catch {
       return;
     }
     api.post("/events", { name: "wizard_started" }).catch(() => {});
   }, []);
+
+  // Move keyboard focus to the step heading when the step changes
   useEffect(() => {
     headingRef.current?.focus();
   }, [step]);
 
   const update = (patch) => setState((s) => ({ ...s, ...patch }));
+
   const go = (n) => {
     update({ step: n });
     window.scrollTo({ top: 0 });
   };
-  const setData = (patch) => setState((s) => ({ ...s, data: { ...s.data, ...patch } }));
+
+  const setData = (patch) =>
+    setState((s) => ({ ...s, data: { ...s.data, ...patch } }));
 
   // Ask the SERVER for the draft. A guest gets a preview, a signed-in user gets the full text.
   async function createDraft() {
@@ -119,16 +131,33 @@ export default function Start() {
 
   // After a refresh, or after signing in, fetch whatever the draft step is missing
   const needsDraft = step >= 3 && (signedIn ? !state.draftText : !state.preview);
+
   useEffect(() => {
-    if (needsDraft && !authLoading) createDraft();
+    if (!needsDraft || authLoading) return;
+
+    let live = true;
+
+    Promise.resolve().then(() => {
+      if (live) createDraft();
+    });
+
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needsDraft, authLoading]);
 
   function toggleTick(id) {
-    const next = state.ticked.includes(id) ? state.ticked.filter((x) => x !== id) : [...state.ticked, id];
+    const next = state.ticked.includes(id)
+      ? state.ticked.filter((x) => x !== id)
+      : [...state.ticked, id];
+
     update({ ticked: next });
+
     if (state.caseDbId) {
-      api.put(`/cases/${state.caseDbId}/evidence`, { ticked: next }).catch((e) => toast(e.message, "error"));
+      api
+        .put(`/cases/${state.caseDbId}/evidence`, { ticked: next })
+        .catch((e) => toast(e.message, "error"));
     }
   }
 
@@ -136,18 +165,30 @@ export default function Start() {
     setSaving(true);
     try {
       let dbId = state.caseDbId;
+
       if (!dbId) {
         const c = await addCase(data);
         dbId = c.dbId;
         update({ caseDbId: dbId });
       }
+
       if (user.consent) {
-        await api.put(`/cases/${dbId}/draft`, { data, draftText: state.draftText });
+        await api.put(`/cases/${dbId}/draft`, {
+          data,
+          draftText: state.draftText,
+        });
       }
+
       if (state.ticked.length > 0) {
-        await api.put(`/cases/${dbId}/evidence`, { ticked: state.ticked });
+        await api.put(`/cases/${dbId}/evidence`, {
+          ticked: state.ticked,
+        });
       }
-      toast(user.consent ? t("s8.caseSaved") : t("s8.caseSavedNoDraft"), "success");
+
+      toast(
+        user.consent ? t("s8.caseSaved") : t("s8.caseSavedNoDraft"),
+        "success"
+      );
     } catch (e) {
       toast(e.message, "error");
     } finally {
@@ -157,7 +198,13 @@ export default function Start() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: t("nav.home"), to: "/" }, { label: t("wz.title") }]} />
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("wz.title") },
+        ]}
+      />
+
       <header className="space-y-1">
         <h1 className="text-3xl font-bold">{t("wz.title")}</h1>
         <p className="text-muted">{t("wz.intro")}</p>
@@ -166,14 +213,27 @@ export default function Start() {
       <Stepper steps={stepNames} current={step} />
 
       <div className="grid gap-6 md:grid-cols-[1fr_260px]">
-        <section aria-labelledby="step-heading" className="min-w-0 space-y-4">
-          <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+        <section
+          aria-labelledby="step-heading"
+          className="min-w-0 space-y-4"
+        >
+          <h2
+            id="step-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl font-bold outline-none"
+          >
             {t(`wz.${TITLE_KEYS[step]}`)}
           </h2>
 
           {step === 0 && (
-            <StepIssue value={data.disputeType} onSelect={(v) => setData({ disputeType: v })} onNext={() => go(1)} />
+            <StepIssue
+              value={data.disputeType}
+              onSelect={(v) => setData({ disputeType: v })}
+              onNext={() => go(1)}
+            />
           )}
+
           {step === 1 && (
             <StepDetails
               data={data}
@@ -184,9 +244,17 @@ export default function Start() {
               }}
             />
           )}
+
           {step === 2 && (
-            <StepReview data={data} busy={busy} onEdit={go} onBack={() => go(1)} onCreate={createDraft} />
+            <StepReview
+              data={data}
+              busy={busy}
+              onEdit={go}
+              onBack={() => go(1)}
+              onCreate={createDraft}
+            />
           )}
+
           {step === 3 &&
             (busy ? (
               <p role="status" className="text-muted">
@@ -206,6 +274,7 @@ export default function Start() {
                 onNext={() => go(4)}
               />
             ))}
+
           {step === 4 && (
             <StepChecklist
               type={data.disputeType}
@@ -216,11 +285,17 @@ export default function Start() {
               onNext={() => go(5)}
             />
           )}
+
           {step === 5 && (
             <StepFile
               signedIn={signedIn}
               data={data}
-              draft={{ subject: state.subject, problem: state.problem, relief: state.relief, text: state.draftText }}
+              draft={{
+                subject: state.subject,
+                problem: state.problem,
+                relief: state.relief,
+                text: state.draftText,
+              }}
               draftText={state.draftText}
               onBack={() => go(4)}
               onRestart={() => {
@@ -236,7 +311,9 @@ export default function Start() {
           <div className="card sticky top-24 space-y-2 text-sm">
             <h2 className="font-heading font-bold">{t("wz.summary")}</h2>
             <p className="text-muted">
-              {data.disputeType ? t(`wizard.disputeTypes.${data.disputeType}`) : t("wz.notProvided")}
+              {data.disputeType
+                ? t(`wizard.disputeTypes.${data.disputeType}`)
+                : t("wz.notProvided")}
             </p>
             {data.platform && <p>{data.platform}</p>}
             {data.orderId && <p className="text-muted">#{data.orderId}</p>}

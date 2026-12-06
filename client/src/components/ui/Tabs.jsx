@@ -1,3 +1,4 @@
+
 import { useId, useState } from "react";
 
 // tabs = [{ label: "Draft", content: <div>...</div> }, ...]
@@ -7,10 +8,16 @@ export default function Tabs({ tabs, initial = 0 }) {
   const base = useId();
 
   function onKeyDown(e) {
-    let next = active;
-    if (e.key === "ArrowRight") next = (active + 1) % tabs.length;
-    else if (e.key === "ArrowLeft") next = (active - 1 + tabs.length) % tabs.length;
-    else return;
+    let next;
+
+    if (e.key === "ArrowRight") {
+      next = (active + 1) % tabs.length;
+    } else if (e.key === "ArrowLeft") {
+      next = (active - 1 + tabs.length) % tabs.length;
+    } else {
+      return;
+    }
+
     e.preventDefault();
     setActive(next);
     document.getElementById(`${base}-tab-${next}`)?.focus();

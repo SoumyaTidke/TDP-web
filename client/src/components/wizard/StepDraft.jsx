@@ -30,7 +30,7 @@ export default function StepDraft({
       setCopied(true);
       toast(t("wz.copied"), "success");
       setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
+    } catch {
       toast("Copy failed. Select the text and copy it by hand.", "error");
     }
   }
@@ -52,7 +52,7 @@ export default function StepDraft({
       <div className="space-y-4">
         <p className="text-sm text-muted">{t("wz.previewNote")}</p>
         <div className="card space-y-3">
-          <p className="whitespace-pre-wrap">{preview}</p>
+          <p lang="en"className="whitespace-pre-wrap">{preview}</p>
           <div aria-hidden="true" className="select-none text-muted blur-sm">
             {FILLER.repeat(4)}
           </div>
@@ -70,6 +70,7 @@ export default function StepDraft({
         {t("wz.draftTitle")}
       </label>
       <textarea
+        lang="en"
         id="draft-text"
         value={draftText}
         onChange={(e) => onChange(e.target.value)}

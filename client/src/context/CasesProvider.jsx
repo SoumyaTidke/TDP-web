@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { CasesContext } from "./casesContext";
 import { useAuth } from "./authContext";
@@ -13,28 +14,46 @@ export default function CasesProvider({ children }) {
   const [loadedFor, setLoadedFor] = useState(null);
 
   const refresh = useCallback(async () => {
-    if (userId === null) {
-      setCases([]);
-      setLoadedFor(null);
-      return;
-    }
+    if (userId === null) return;
+
     try {
       const r = await api.get("/cases");
       setCases(r.items.map(toCase));
-    } catch (e) {
+    } catch {
       setCases([]);
+    } finally {
+      setLoadedFor(userId);
     }
-    setLoadedFor(userId);
   }, [userId]);
 
+  // Load cases when the signed-in user changes.
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (userId === null) return;
+
+    let live = true;
+
+    async function loadCases() {
+      try {
+        const r = await api.get("/cases");
+        if (live) setCases(r.items.map(toCase));
+      } catch {
+        if (live) setCases([]);
+      } finally {
+        if (live) setLoadedFor(userId);
+      }
+    }
+
+    loadCases();
+
+    return () => {
+      live = false;
+    };
+  }, [userId]);
 
   const loading = userId !== null && loadedFor !== userId;
+  const visibleCases = userId === null ? [] : cases;
 
   async function addCase(data) {
-    // Only the case details are sent here. The description is not.
     const body = {
       disputeType: data.disputeType,
       platform: data.platform,
@@ -43,6 +62,7 @@ export default function CasesProvider({ children }) {
       purchaseDate: data.purchaseDate,
       name: data.name,
     };
+
     const r = await api.post("/cases", body);
     const c = toCase(r.case);
     setCases((list) => [c, ...list]);
@@ -52,19 +72,32 @@ export default function CasesProvider({ children }) {
   async function setStatus(id, status) {
     const current = cases.find((c) => c.id === id);
     if (!current) return;
+
     const r = await api.patch(`/cases/${current.dbId}`, { status });
-    setCases((list) => list.map((c) => (c.id === id ? toCase(r.case) : c)));
+    setCases((list) =>
+      list.map((c) => (c.id === id ? toCase(r.case) : c))
+    );
   }
 
   async function removeCase(id) {
     const current = cases.find((c) => c.id === id);
     if (!current) return;
+
     await api.delete(`/cases/${current.dbId}`);
     setCases((list) => list.filter((c) => c.id !== id));
   }
 
   return (
-    <CasesContext.Provider value={{ cases, loading, refresh, addCase, setStatus, removeCase }}>
+    <CasesContext.Provider
+      value={{
+        cases: visibleCases,
+        loading,
+        refresh,
+        addCase,
+        setStatus,
+        removeCase,
+      }}
+    >
       {children}
     </CasesContext.Provider>
   );

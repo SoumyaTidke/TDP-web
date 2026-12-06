@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
@@ -11,7 +12,7 @@ export default function CopyField({ label, text, limit }) {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
+    } catch {
       setCopied(false);
     }
   }
@@ -25,7 +26,7 @@ export default function CopyField({ label, text, limit }) {
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <p className="whitespace-pre-wrap rounded-input border border-line bg-page p-3 text-sm">
+      <p lang="en" className="whitespace-pre-wrap rounded-input border border-line bg-page p-3 text-sm">
         {text}
       </p>
       {limit && (

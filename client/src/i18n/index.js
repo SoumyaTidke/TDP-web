@@ -13,8 +13,8 @@ for (const [path, json] of Object.entries(files)) {
 let saved = null;
 try {
   saved = localStorage.getItem("lang");
-} catch (e) {
-  saved = null;
+} catch {
+  // Keep the default language if storage is unavailable.
 }
 
 i18n.use(initReactI18next).init({
@@ -29,7 +29,7 @@ i18n.on("languageChanged", (lng) => {
   document.documentElement.lang = lng;
   try {
     localStorage.setItem("lang", lng);
-  } catch (e) {
+  } catch {
     /* ignore */
   }
 });

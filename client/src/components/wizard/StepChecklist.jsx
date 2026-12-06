@@ -78,7 +78,7 @@ export default function StepChecklist({ type, ticked, onToggle, signedIn, onBack
               onChange={() => onToggle(item.id)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]"
             />
-            <span className={ticked.includes(item.id) ? "text-muted line-through" : ""}>{item.text}</span>
+            <span lang="en" className={ticked.includes(item.id) ? "text-muted line-through" : ""}>{item.text}</span>
           </label>
         ))}
       </fieldset>

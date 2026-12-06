@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 function clearWizard() {
   try {
     sessionStorage.removeItem("cj-wizard");
-  } catch (e) {
+  } catch {
     /* ignore */
   }
 }
@@ -19,7 +19,7 @@ export default function AuthProvider({ children }) {
     let live = true;
     try {
       localStorage.removeItem("cj-user"); // leftover from practice mode
-    } catch (e) {
+    } catch {
       /* ignore */
     }
     api
@@ -45,7 +45,7 @@ export default function AuthProvider({ children }) {
   async function logout() {
     try {
       await api.post("/auth/logout");
-    } catch (e) {
+    } catch {
       /* the server session may already be gone */
     }
     clearWizard();

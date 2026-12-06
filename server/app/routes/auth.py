@@ -6,7 +6,7 @@ from ..analytics import track
 
 from ..extensions import db, limiter
 from ..models import User
-from ..security import current_user, error, login_required, new_csrf
+from ..security import audit, current_user, error, login_required, new_csrf
 from ..validation import EMAIL_RE, text_field
 
 bp = Blueprint("auth", __name__, url_prefix="/api/v1")
@@ -83,9 +83,10 @@ def register():
     except IntegrityError:
         db.session.rollback()
         return error("An account with this email already exists", 409)
-
-    token = start_session(user)
     track("registered")
+    token = start_session(user)
+    audit("account_created", user_id=user.id)
+    db.session.commit()
     return jsonify(user=user.to_dict(), csrf=token), 201
 
 
@@ -108,13 +109,21 @@ def login():
         ok = False
 
     if not ok:
+        # No email and no password in the log, only that an attempt failed
+        audit("login_failed", "bad email or password", user_id=user.id if user else None)
+        db.session.commit()
         return error("Email or password is incorrect", 401)
 
     token = start_session(user)
+    audit("login_success", user_id=user.id)
+    db.session.commit()
     return jsonify(user=user.to_dict(), csrf=token)
 
 
 @bp.post("/auth/logout")
 def logout():
+    if session.get("uid"):
+        audit("logout")
+        db.session.commit()
     session.clear()
     return jsonify(ok=True, csrf=new_csrf())

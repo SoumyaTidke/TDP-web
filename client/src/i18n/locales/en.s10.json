@@ -1,0 +1,6 @@
+{
+  "s10": {
+    "errorSummary_one": "There is 1 problem with your answers",
+    "errorSummary_other": "There are {{count}} problems with your answers"
+  }
+}

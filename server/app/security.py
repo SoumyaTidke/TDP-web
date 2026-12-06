@@ -2,7 +2,7 @@ import hmac
 import secrets
 from functools import wraps
 
-from flask import g, jsonify, request, session
+from flask import current_app, g, jsonify, request, session
 
 from .extensions import db
 from .models import AuditLog, User
@@ -72,8 +72,13 @@ def init_security(app):
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         if request.path.startswith("/api/"):
             resp.headers["Cache-Control"] = "no-store"
+            # The API only returns JSON, so nothing may be loaded or framed from it
+            resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        if current_app.config.get("SESSION_COOKIE_SECURE"):
+            resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return resp
 
 def audit(action, detail="", user_id=None):

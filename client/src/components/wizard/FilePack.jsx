@@ -22,7 +22,7 @@ export default function FilePack({ data, draft, draftText }) {
     try {
       await navigator.clipboard.writeText(all);
       toast(t("pack.copiedAll"), "success");
-    } catch (e) {
+    } catch {
       toast("Copy failed. Copy each box by hand.", "error");
     }
   }

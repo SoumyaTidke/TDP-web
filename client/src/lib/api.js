@@ -22,16 +22,11 @@ async function raw(method, path, body) {
       credentials: "same-origin",
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch (e) {
+  } catch {
     throw new ApiError("Cannot reach the server. Check that it is running.", 0);
   }
 
-  let data = null;
-  try {
-    data = await res.json();
-  } catch (e) {
-    data = null;
-  }
+  const data = await res.json().catch(() => null);
   if (data && data.csrf) csrf = data.csrf;
   return { res, data };
 }
