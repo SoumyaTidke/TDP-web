@@ -148,6 +148,8 @@ export default function Start() {
           {step === 5 && (
             <StepFile
               signedIn={signedIn}
+              data={data}
+              draftText={state.draftText}
               onBack={() => go(4)}
               onRestart={() => {
                 setState(empty);

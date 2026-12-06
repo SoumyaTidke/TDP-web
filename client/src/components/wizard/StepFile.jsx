@@ -2,8 +2,9 @@ import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import GateBanner from "../ui/GateBanner";
 import { CHANNEL_LINKS } from "../../config/app";
+import FilePack from "./FilePack";
 
-export default function StepFile({ signedIn, onBack, onRestart }) {
+export default function StepFile({ signedIn, data, draftText, onBack, onRestart }) {
   const { t } = useTranslation();
   const channels = t("where.channels", { returnObjects: true });
 
@@ -45,7 +46,7 @@ export default function StepFile({ signedIn, onBack, onRestart }) {
       </div>
 
       {signedIn ? (
-        <div className="card text-muted">{t("wz.packSoon")}</div>
+        <FilePack data={data} draftText={draftText} />
       ) : (
         <GateBanner message={t("wz.gateFile")} />
       )}

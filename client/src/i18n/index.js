@@ -6,6 +6,8 @@ import enWz from "./locales/en.wz.json";
 import hiWz from "./locales/hi.wz.json";
 import enS5 from "./locales/en.s5.json";
 import hiS5 from "./locales/hi.s5.json";
+import enS6 from "./locales/en.s6.json";
+import hiS6 from "./locales/hi.s6.json";
 
 let saved = null;
 try {
@@ -16,8 +18,8 @@ try {
 
 i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: { ...en, ...enWz, ...enS5 } },
-    hi: { translation: { ...hi, ...hiWz, ...hiS5 } },
+    en: { translation: { ...en, ...enWz, ...enS5, ...enS6 } },
+    hi: { translation: { ...hi, ...hiWz, ...hiS5, ...hiS6 } },
   },
   lng: saved === "hi" ? "hi" : "en",
   fallbackLng: "en",

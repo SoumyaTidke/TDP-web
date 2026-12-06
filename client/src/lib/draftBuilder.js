@@ -63,6 +63,8 @@ export function buildDraft(data) {
   return {
     subject,
     paragraphs,
+    problem: data.description.trim(),
+    relief: relief(data.disputeType, money),
     text: `Subject: ${subject}\n\n${paragraphs.join("\n\n")}`,
     // Guests only get this: the subject and the first 3 paragraphs
     previewText: `Subject: ${subject}\n\n${paragraphs.slice(0, 3).join("\n\n")}`,

@@ -1,0 +1,42 @@
+{
+  "pack": {
+    "title": "Filing pack",
+    "intro": "Pick where you are filing. Each box matches one field. Copy it and paste it into the portal yourself.",
+    "channelLabel": "Where are you filing?",
+    "seller": "Seller or platform",
+    "nch": "National Consumer Helpline",
+    "ejagriti": "e-Jagriti",
+    "copyAll": "Copy all",
+    "copiedAll": "All fields copied",
+    "openPortal": "Open official portal",
+    "noPortal": "There is no single portal for this. Use the platform's grievance or help page, usually linked at the bottom of its website or app.",
+    "guideTitle": "Filing guide",
+    "lastVerified": "Last verified",
+    "notVerified": "Not verified yet",
+    "unverified": "Field names and limits below are placeholders and have not been checked against the real portal. Check every field on the portal.",
+    "overLimit": "{{n}} field(s) are longer than the limit. Shorten them before you paste.",
+    "guide": {
+      "seller": [
+        "Find the grievance officer or help page of the platform or seller.",
+        "Paste the subject and message from the boxes below.",
+        "Attach the evidence from your checklist.",
+        "Save the ticket or complaint number and a screenshot of what you sent.",
+        "Note the date. The seller should acknowledge within 48 hours and resolve within one month."
+      ],
+      "nch": [
+        "Keep your order details and evidence ready.",
+        "Open the official helpline website, or call 1915.",
+        "Enter each detail from the boxes below.",
+        "Save the docket or complaint number you receive.",
+        "Follow up using that number."
+      ],
+      "ejagriti": [
+        "Collect your documents (invoice, photos, chats, your complaint to the seller).",
+        "Open the official e-Jagriti portal and create or log in to your account.",
+        "Enter each detail from the boxes below in the matching field.",
+        "Upload your documents and check every field.",
+        "Submit it yourself and save the case number and receipt."
+      ]
+    }
+  }
+}
