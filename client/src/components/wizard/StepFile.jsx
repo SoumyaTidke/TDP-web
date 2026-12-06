@@ -4,7 +4,7 @@ import GateBanner from "../ui/GateBanner";
 import { CHANNEL_LINKS } from "../../config/app";
 import FilePack from "./FilePack";
 
-export default function StepFile({ signedIn, data, draftText, onBack, onRestart }) {
+export default function StepFile({ signedIn, data, draft, draftText, onBack, onRestart }) {
   const { t } = useTranslation();
   const channels = t("where.channels", { returnObjects: true });
 
@@ -46,7 +46,7 @@ export default function StepFile({ signedIn, data, draftText, onBack, onRestart 
       </div>
 
       {signedIn ? (
-        <FilePack data={data} draftText={draftText} />
+        <FilePack data={data} draft={draft} draftText={draftText} />
       ) : (
         <GateBanner message={t("wz.gateFile")} />
       )}

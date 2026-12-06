@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,7 @@ export default function Register() {
   const { user, register: signUp } = useAuth();
   const location = useLocation();
   const from = location.state?.from || "/dashboard";
+  const [serverError, setServerError] = useState("");
 
   const schema = useMemo(
     () =>
@@ -30,12 +31,25 @@ export default function Register() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
     mode: "onTouched",
     defaultValues: { name: "", email: "", password: "", confirm: "", consent: false },
   });
+
+  async function onSubmit(v) {
+    setServerError("");
+    try {
+      await signUp({ name: v.name, email: v.email, password: v.password, consent: v.consent });
+    } catch (e) {
+      Object.entries(e.fields || {}).forEach(([key, message]) => {
+        if (["name", "email", "password", "consent"].includes(key)) setError(key, { message });
+      });
+      setServerError(e.message);
+    }
+  }
 
   if (user) return <Navigate to={from} replace />;
 
@@ -45,13 +59,13 @@ export default function Register() {
         <h1 className="text-3xl font-bold">{t("auth.registerTitle")}</h1>
         <p className="text-muted">{t("auth.registerIntro")}</p>
       </header>
-      <p className="rounded-input border border-warning/50 bg-warning/10 p-3 text-sm">{t("auth.mockNote")}</p>
 
-      <form
-        onSubmit={handleSubmit((v) => signUp({ name: v.name, email: v.email, consent: v.consent }))}
-        noValidate
-        className="card space-y-4"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-4">
+        {serverError && (
+          <p role="alert" className="rounded-input border border-danger/50 bg-danger/10 p-3 text-sm font-medium text-danger">
+            {serverError}
+          </p>
+        )}
         <FormField label={t("auth.name")} autoComplete="name" required error={errors.name?.message} {...register("name")} />
         <FormField label={t("auth.email")} type="email" autoComplete="email" required error={errors.email?.message} {...register("email")} />
         <FormField label={t("auth.password")} type="password" autoComplete="new-password" required error={errors.password?.message} {...register("password")} />
@@ -62,7 +76,7 @@ export default function Register() {
           <span>{t("auth.consent")}</span>
         </label>
 
-        <button type="submit" className="btn btn-primary w-full">
+        <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting}>
           {t("auth.register")}
         </button>
       </form>

@@ -10,7 +10,7 @@ export default function GateBanner({
         <Lock size={20} aria-hidden="true" />
         {message}
       </p>
-      <Link to="/login" className="btn btn-cta w-full sm:w-auto">
+      <Link to="/login" state={{ from: "/start" }} className="btn btn-cta w-full sm:w-auto">
         Sign in free
       </Link>
     </div>

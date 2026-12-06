@@ -1,0 +1,32 @@
+{
+  "s8": {
+    "saveCase": "Save as case",
+    "saveAgain": "Save again",
+    "caseSaved": "Case saved, with your encrypted draft",
+    "caseSavedNoDraft": "Case saved. The draft text was not stored. Turn on saved drafts in your profile to keep it.",
+    "consentOff": "Your draft text is not stored on our server unless you turn on saved drafts.",
+    "consentLink": "Open profile settings",
+    "creating": "Creating your draft...",
+    "loading": "Loading...",
+    "loadError": "Could not load this. Please try again.",
+    "consentHelp": "When this is on, the text of your drafts is stored encrypted and you can delete it any time. When it is off, only case details (platform, order ID, amount, status) are kept.",
+    "deleteAccountText": "This permanently removes your account, cases, saved drafts and reminders from our server. This cannot be undone.",
+    "passwordConfirm": "Enter your password to confirm",
+    "cancel": "Cancel",
+    "deleteConfirm": "Yes, delete",
+    "savedDraft": "Saved draft",
+    "noDraft": "No draft text is saved for this case.",
+    "remindTitle": "Reminder",
+    "remindIn": "Remind me in (days)",
+    "remindBtn": "Set reminder",
+    "reminderSet": "Reminder set",
+    "deleteCase": "Delete this case",
+    "deleteCaseTitle": "Delete this case?",
+    "deleteCaseText": "The case, its saved draft, checklist ticks and reminders are removed. This cannot be undone.",
+    "caseDeleted": "Case deleted",
+    "noReminders": "No reminders yet. Open a case and set one.",
+    "reminderDue": "Due",
+    "reminderScheduled": "Scheduled",
+    "reminderNote": "Reminders are stored on the server. Email sending is added later."
+  }
+}

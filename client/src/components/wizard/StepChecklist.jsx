@@ -1,12 +1,25 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import GateBanner from "../ui/GateBanner";
-import { getChecklist } from "../../lib/checklist";
+import Skeleton from "../ui/Skeleton";
+import { api } from "../../lib/api";
 
 export default function StepChecklist({ type, ticked, onToggle, signedIn, onBack, onNext }) {
   const { t } = useTranslation();
-  const { common, specific } = getChecklist(type);
-  const all = [...common, ...specific];
-  const done = all.filter((i) => ticked.includes(i.id)).length;
+  const [list, setList] = useState(null); // { common, specific }
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    api
+      .get(`/checklists/${type}`)
+      .then((r) => live && setList(r))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [signedIn, type]);
 
   const nav = (
     <div className="flex flex-col-reverse gap-3 sm:flex-row">
@@ -28,6 +41,28 @@ export default function StepChecklist({ type, ticked, onToggle, signedIn, onBack
     );
   }
 
+  if (failed) {
+    return (
+      <div className="space-y-4">
+        <p role="alert" className="text-danger">{t("s8.loadError")}</p>
+        {nav}
+      </div>
+    );
+  }
+
+  if (!list || list.gated) {
+    return (
+      <div className="space-y-3" role="status" aria-label={t("s8.loading")}>
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    );
+  }
+
+  const all = [...list.common, ...list.specific];
+  const done = all.filter((i) => ticked.includes(i.id)).length;
+
   const group = (title, items) =>
     items.length > 0 && (
       <fieldset className="space-y-2">
@@ -43,9 +78,7 @@ export default function StepChecklist({ type, ticked, onToggle, signedIn, onBack
               onChange={() => onToggle(item.id)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]"
             />
-            <span className={ticked.includes(item.id) ? "text-muted line-through" : ""}>
-              {item.text}
-            </span>
+            <span className={ticked.includes(item.id) ? "text-muted line-through" : ""}>{item.text}</span>
           </label>
         ))}
       </fieldset>
@@ -60,8 +93,8 @@ export default function StepChecklist({ type, ticked, onToggle, signedIn, onBack
       >
         {t("wz.collected", { done, total: all.length })}
       </p>
-      {group(t("wz.commonItems"), common)}
-      {group(t("wz.specificItems"), specific)}
+      {group(t("wz.commonItems"), list.common)}
+      {group(t("wz.specificItems"), list.specific)}
       {nav}
     </div>
   );

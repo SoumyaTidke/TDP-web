@@ -11,7 +11,7 @@ Commit after every working step.
 - [x] Stage 4: wizard, rule-based draft builder, guest preview (mock data)
 - [x] Stage 5: auth screens, dashboard, cases, profile, notifications (practice mode, mock data)
 - [x] Stage 6: "File it" pack (config has TODO-VERIFY placeholders)
-- [ ] Stage 7: Flask backend (auth, gated drafts, cases, reminders)
+- [x] Stage 7: Flask backend (auth, gated drafts, cases, reminders)
 - [ ] Stage 8: database and connecting frontend to backend
 - [ ] Stage 9: admin panel and analytics
 - [ ] Stage 10: accessibility, security, testing, README

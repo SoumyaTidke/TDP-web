@@ -1,36 +1,70 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
+import { api } from "../lib/api";
 
-const KEY = "cj-user";
-
-function load() {
+function clearWizard() {
   try {
-    return JSON.parse(localStorage.getItem(KEY));
+    sessionStorage.removeItem("cj-wizard");
   } catch (e) {
-    return null;
+    /* ignore */
   }
 }
 
-// PRACTICE MODE: no password is checked or stored. Replaced by the real backend in Stage 7.
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(load);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  // Ask the server who is signed in (the session cookie decides)
   useEffect(() => {
+    let live = true;
     try {
-      if (user) localStorage.setItem(KEY, JSON.stringify(user));
-      else localStorage.removeItem(KEY);
+      localStorage.removeItem("cj-user"); // leftover from practice mode
     } catch (e) {
       /* ignore */
     }
-  }, [user]);
+    api
+      .get("/me")
+      .then((r) => live && setUser(r.user))
+      .catch(() => {})
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, []);
 
-  const login = (email) => setUser({ name: email.split("@")[0], email, consent: false });
-  const register = ({ name, email, consent }) => setUser({ name, email, consent });
-  const logout = () => setUser(null);
-  const updateUser = (patch) => setUser((u) => ({ ...u, ...patch }));
+  async function login(email, password) {
+    const r = await api.post("/auth/login", { email, password });
+    setUser(r.user);
+  }
+
+  async function register(payload) {
+    const r = await api.post("/auth/register", payload);
+    setUser(r.user);
+  }
+
+  async function logout() {
+    try {
+      await api.post("/auth/logout");
+    } catch (e) {
+      /* the server session may already be gone */
+    }
+    clearWizard();
+    setUser(null);
+  }
+
+  async function updateUser(patch) {
+    const r = await api.patch("/me", patch);
+    setUser(r.user);
+  }
+
+  async function removeAccount(password) {
+    await api.delete("/me", { password });
+    clearWizard();
+    setUser(null);
+  }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, removeAccount }}>
       {children}
     </AuthContext.Provider>
   );

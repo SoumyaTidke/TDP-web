@@ -1,18 +1,16 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Copy, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import CopyField from "../ui/CopyField";
 import { useToast } from "../ui/toastContext";
-import { buildDraft } from "../../lib/draftBuilder";
 import { PORTALS } from "../../config/portals";
 
-export default function FilePack({ data, draftText }) {
+export default function FilePack({ data, draft, draftText }) {
   const { t } = useTranslation();
   const toast = useToast();
   const [id, setId] = useState(PORTALS[0].id);
 
   const portal = PORTALS.find((p) => p.id === id);
-  const draft = useMemo(() => buildDraft(data), [data]);
   const ctx = { data, draft, draftText };
 
   const values = portal.fields.map((f) => ({ ...f, text: f.get(ctx) }));

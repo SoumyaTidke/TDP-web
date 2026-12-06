@@ -1,43 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Breadcrumbs from "../components/ui/Breadcrumbs";
+import Skeleton from "../components/ui/Skeleton";
+import { api } from "../lib/api";
+import { fmtDate } from "../lib/caseUtils";
 
 export default function Notifications() {
   const { t } = useTranslation();
-  const items = t("notif.items", { returnObjects: true });
-  const [read, setRead] = useState([]);
+  const [items, setItems] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    api
+      .get("/reminders")
+      .then((r) => live && setItems(r.items))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   return (
     <div className="max-w-2xl space-y-6">
       <Breadcrumbs items={[{ label: t("nav.home"), to: "/" }, { label: t("notif.title") }]} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t("notif.title")}</h1>
-        {items.length > 0 && (
-          <button type="button" className="btn btn-outline" onClick={() => setRead(items.map((i) => i.id))}>
-            {t("notif.markAll")}
-          </button>
-        )}
-      </div>
+      <h1 className="text-3xl font-bold">{t("notif.title")}</h1>
 
-      {items.length === 0 ? (
-        <p className="text-muted">{t("notif.empty")}</p>
-      ) : (
+      {failed && <p role="alert" className="text-danger">{t("s8.loadError")}</p>}
+      {!failed && items === null && <Skeleton className="h-20 w-full" />}
+      {items && items.length === 0 && <p className="text-muted">{t("s8.noReminders")}</p>}
+
+      {items && items.length > 0 && (
         <ul className="space-y-3">
-          {items.map((n) => {
-            const isRead = read.includes(n.id);
+          {items.map((r) => {
+            const code = `C-${String(r.caseId).padStart(3, "0")}`;
+            const due = new Date(r.remindAt).getTime() <= Date.now();
             return (
-              <li key={n.id} className={`card flex items-start gap-3 ${isRead ? "opacity-70" : "border-primary"}`}>
-                {!isRead && (
-                  <span className="mt-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
-                    {t("notif.unread")}
+              <li key={r.id} className={`card space-y-1 ${due ? "border-primary" : ""}`}>
+                <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      due ? "bg-primary/15 text-primary" : "bg-muted/15 text-muted"
+                    }`}
+                  >
+                    {due ? t("s8.reminderDue") : t("s8.reminderScheduled")}
                   </span>
-                )}
-                <p>{n.text}</p>
+                  {fmtDate(r.remindAt)} ·{" "}
+                  <Link to={`/cases/${code}`} className="font-semibold text-primary underline">
+                    {code}
+                  </Link>
+                </p>
+                <p>{r.message}</p>
               </li>
             );
           })}
         </ul>
       )}
+      <p className="text-sm text-muted">{t("s8.reminderNote")}</p>
     </div>
   );
 }

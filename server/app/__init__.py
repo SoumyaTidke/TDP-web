@@ -1,6 +1,6 @@
 import os
 from datetime import timedelta
-
+from .crypto import init_crypto
 from dotenv import load_dotenv
 from flask import Flask, jsonify
 from flask_cors import CORS
@@ -14,6 +14,7 @@ def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY"),
+        DRAFT_KEY=os.environ.get("DRAFT_KEY"),
         SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///c_justice.db"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -26,6 +27,9 @@ def create_app(test_config=None):
 
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set it.")
+    if not app.config.get("DRAFT_KEY"):
+        raise RuntimeError("DRAFT_KEY is missing. See .env.example.")
+    init_crypto(app)
 
     # Only the website's address may call the API from a browser
     origins = [
@@ -48,9 +52,9 @@ def create_app(test_config=None):
 
     init_security(app)
 
-    from .routes import auth, cases, drafts, info, reminders
+    from .routes import account, auth, cases, drafts, info, reminders, saved
 
-    for module in (auth, drafts, info, cases, reminders):
+    for module in (auth, drafts, info, cases, reminders, saved, account):
         app.register_blueprint(module.bp)
 
     @app.errorhandler(HTTPException)

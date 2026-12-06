@@ -1,21 +1,47 @@
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Breadcrumbs from "../components/ui/Breadcrumbs";
+import CopyField from "../components/ui/CopyField";
 import FormField from "../components/ui/FormField";
+import Modal from "../components/ui/Modal";
+import Skeleton from "../components/ui/Skeleton";
 import StatusChip from "../components/ui/StatusChip";
+import { useToast } from "../components/ui/toastContext";
 import DeadlineBadge from "../components/DeadlineBadge";
 import { useCases } from "../context/casesContext";
+import { api } from "../lib/api";
 import { addDays, deadlineInfo, fmtDate } from "../lib/caseUtils";
 
 const STATUSES = ["Draft", "Sent", "Escalated", "Resolved"];
 
 export default function CaseDetail() {
   const { t } = useTranslation();
+  const toast = useToast();
+  const navigate = useNavigate();
   const { id } = useParams();
-  const { cases, setStatus } = useCases();
+  const { cases, loading, setStatus, removeCase } = useCases();
   const c = cases.find((x) => x.id === id);
+  const dbId = c ? c.dbId : null;
+
+  const [draft, setDraft] = useState(undefined); // undefined = loading, null = none saved
+  const [days, setDays] = useState("2");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    if (!dbId) return;
+    let live = true;
+    api
+      .get(`/cases/${dbId}/draft`)
+      .then((r) => live && setDraft(r.draft))
+      .catch(() => live && setDraft(null));
+    return () => {
+      live = false;
+    };
+  }, [dbId]);
 
   if (!c) {
+    if (loading) return <Skeleton className="h-40 w-full" />;
     return (
       <div className="space-y-4">
         <p className="text-lg">{t("cases.notFound")}</p>
@@ -24,6 +50,35 @@ export default function CaseDetail() {
         </Link>
       </div>
     );
+  }
+
+  async function changeStatus(e) {
+    try {
+      await setStatus(c.id, e.target.value);
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  async function setReminder() {
+    try {
+      await api.post("/reminders", { caseId: c.dbId, days: Number(days) });
+      toast(t("s8.reminderSet"), "success");
+    } catch (err) {
+      toast(Object.values(err.fields || {})[0] || err.message, "error");
+    }
+  }
+
+  async function deleteCase() {
+    try {
+      await removeCase(c.id);
+      setConfirmOpen(false);
+      toast(t("s8.caseDeleted"), "success");
+      navigate("/cases");
+    } catch (err) {
+      setConfirmOpen(false);
+      toast(err.message, "error");
+    }
   }
 
   const rows = [
@@ -71,12 +126,7 @@ export default function CaseDetail() {
           ))}
         </dl>
         <div className="max-w-xs">
-          <FormField
-            as="select"
-            label={t("cases.status")}
-            value={c.status}
-            onChange={(e) => setStatus(c.id, e.target.value)}
-          >
+          <FormField as="select" label={t("cases.status")} value={c.status} onChange={changeStatus}>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -105,6 +155,59 @@ export default function CaseDetail() {
           {t("cases.where")}
         </Link>
       </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">{t("s8.savedDraft")}</h2>
+        {draft === undefined ? (
+          <Skeleton className="h-24 w-full" />
+        ) : draft ? (
+          <CopyField label={t("s8.savedDraft")} text={draft.draftText} />
+        ) : (
+          <p className="text-muted">{t("s8.noDraft")}</p>
+        )}
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="text-xl font-bold">{t("s8.remindTitle")}</h2>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="sm:w-48">
+            <FormField
+              label={t("s8.remindIn")}
+              type="number"
+              min="1"
+              max="60"
+              value={days}
+              onChange={(e) => setDays(e.target.value)}
+            />
+          </div>
+          <button type="button" className="btn btn-primary" onClick={setReminder}>
+            {t("s8.remindBtn")}
+          </button>
+        </div>
+        <p className="text-sm text-muted">{t("s8.reminderNote")}</p>
+      </section>
+
+      <button type="button" className="btn btn-outline !text-danger" onClick={() => setConfirmOpen(true)}>
+        {t("s8.deleteCase")}
+      </button>
+
+      <Modal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title={t("s8.deleteCaseTitle")}
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setConfirmOpen(false)}>
+              {t("s8.cancel")}
+            </button>
+            <button type="button" className="btn btn-cta" onClick={deleteCase}>
+              {t("s8.deleteConfirm")}
+            </button>
+          </>
+        }
+      >
+        <p className="text-muted">{t("s8.deleteCaseText")}</p>
+      </Modal>
     </div>
   );
 }

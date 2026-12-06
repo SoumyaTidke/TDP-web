@@ -6,41 +6,70 @@ import FormField from "../components/ui/FormField";
 import Modal from "../components/ui/Modal";
 import { useToast } from "../components/ui/toastContext";
 import { useAuth } from "../context/authContext";
-import { useCases } from "../context/casesContext";
+import { api } from "../lib/api";
 
 export default function Profile() {
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
-  const { user, updateUser, logout } = useAuth();
-  const { cases } = useCases();
+  const { user, updateUser, removeAccount } = useAuth();
   const [name, setName] = useState(user.name);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   const nameError = name.trim() === "" ? t("auth.errName") : "";
 
-  function saveName(e) {
+  async function saveName(e) {
     e.preventDefault();
     if (nameError) return;
-    updateUser({ name: name.trim() });
-    toast(t("profile.saved"), "success");
+    try {
+      await updateUser({ name: name.trim() });
+      toast(t("profile.saved"), "success");
+    } catch (err) {
+      toast(err.message, "error");
+    }
   }
 
-  function exportData() {
-    const blob = new Blob([JSON.stringify({ user, cases }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "c-justice-my-data.json";
-    a.click();
-    URL.revokeObjectURL(url);
+  async function toggleConsent(checked) {
+    try {
+      await updateUser({ consent: checked });
+      toast(t("profile.consentSaved"), "success");
+    } catch (err) {
+      toast(err.message, "error");
+    }
   }
 
-  function deleteAccount() {
-    setConfirmOpen(false);
-    logout();
-    toast(t("profile.deleted"), "success");
-    navigate("/");
+  async function exportData() {
+    try {
+      const data = await api.get("/me/export");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "c-justice-my-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  function openDelete() {
+    setPassword("");
+    setDeleteError("");
+    setConfirmOpen(true);
+  }
+
+  async function deleteAccount() {
+    try {
+      await removeAccount(password);
+      setConfirmOpen(false);
+      toast(t("profile.deleted"), "success");
+      navigate("/");
+    } catch (err) {
+      setDeleteError(err.message);
+    }
   }
 
   return (
@@ -68,14 +97,12 @@ export default function Profile() {
           <input
             type="checkbox"
             checked={!!user.consent}
-            onChange={(e) => {
-              updateUser({ consent: e.target.checked });
-              toast(t("profile.consentSaved"), "success");
-            }}
+            onChange={(e) => toggleConsent(e.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]"
           />
           <span>{t("profile.consentLabel")}</span>
         </label>
+        <p className="text-sm text-muted">{t("s8.consentHelp")}</p>
       </section>
 
       <section className="card space-y-3">
@@ -84,7 +111,7 @@ export default function Profile() {
           <button type="button" className="btn btn-outline" onClick={exportData}>
             {t("profile.export")}
           </button>
-          <button type="button" className="btn btn-outline !text-danger" onClick={() => setConfirmOpen(true)}>
+          <button type="button" className="btn btn-outline !text-danger" onClick={openDelete}>
             {t("profile.deleteBtn")}
           </button>
         </div>
@@ -97,15 +124,25 @@ export default function Profile() {
         footer={
           <>
             <button type="button" className="btn btn-outline" onClick={() => setConfirmOpen(false)}>
-              {t("profile.cancel")}
+              {t("s8.cancel")}
             </button>
-            <button type="button" className="btn btn-cta" onClick={deleteAccount}>
-              {t("profile.confirmDelete")}
+            <button type="button" className="btn btn-cta" onClick={deleteAccount} disabled={!password}>
+              {t("s8.deleteConfirm")}
             </button>
           </>
         }
       >
-        <p className="text-muted">{t("profile.deleteText")}</p>
+        <div className="space-y-3">
+          <p className="text-muted">{t("s8.deleteAccountText")}</p>
+          <FormField
+            label={t("s8.passwordConfirm")}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={deleteError}
+          />
+        </div>
       </Modal>
     </div>
   );

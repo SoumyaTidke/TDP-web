@@ -5,7 +5,7 @@ from functools import wraps
 from flask import g, jsonify, request, session
 
 from .extensions import db
-from .models import User
+from .models import AuditLog, User
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -75,3 +75,8 @@ def init_security(app):
         if request.path.startswith("/api/"):
             resp.headers["Cache-Control"] = "no-store"
         return resp
+
+def audit(action, detail="", user_id=None):
+    """Adds an audit row (the caller commits). Never put passwords or draft text in detail."""
+    uid = user_id if user_id is not None else session.get("uid")
+    db.session.add(AuditLog(user_id=uid, action=action, detail=detail[:200]))

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export default function StepReview({ data, onEdit, onBack, onCreate }) {
+export default function StepReview({ data, onEdit, onBack, onCreate, busy }) {
   const { t } = useTranslation();
   const canCreate = data.platform.trim() !== "" && data.description.trim() !== "";
 
@@ -42,7 +42,7 @@ export default function StepReview({ data, onEdit, onBack, onCreate }) {
         <button type="button" className="btn btn-outline" onClick={onBack}>
           {t("wizard.fields.back")}
         </button>
-        <button type="button" className="btn btn-cta" disabled={!canCreate} onClick={onCreate}>
+        <button type="button" className="btn btn-cta" disabled={!canCreate || busy} onClick={onCreate}>
           {t("wizard.fields.createDraft")}
         </button>
       </div>

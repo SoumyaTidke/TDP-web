@@ -1,19 +1,71 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CasesContext } from "./casesContext";
-import { MOCK_CASES } from "../lib/mockCases";
+import { useAuth } from "./authContext";
+import { api } from "../lib/api";
+
+// Server case -> the shape the pages use: id is the code ("C-001"), dbId is the number
+const toCase = (c) => ({ ...c, dbId: c.id, id: c.code });
 
 export default function CasesProvider({ children }) {
-  const [cases, setCases] = useState(MOCK_CASES);
+  const { user } = useAuth();
+  const userId = user ? user.id : null;
+  const [cases, setCases] = useState([]);
+  const [loadedFor, setLoadedFor] = useState(null);
 
-  // Marking a case "Sent" for the first time starts its timeline
-  const setStatus = (id, status) =>
-    setCases((list) =>
-      list.map((c) =>
-        c.id === id
-          ? { ...c, status, sentAt: status === "Sent" && !c.sentAt ? new Date().toISOString() : c.sentAt }
-          : c
-      )
-    );
+  const refresh = useCallback(async () => {
+    if (userId === null) {
+      setCases([]);
+      setLoadedFor(null);
+      return;
+    }
+    try {
+      const r = await api.get("/cases");
+      setCases(r.items.map(toCase));
+    } catch (e) {
+      setCases([]);
+    }
+    setLoadedFor(userId);
+  }, [userId]);
 
-  return <CasesContext.Provider value={{ cases, setStatus }}>{children}</CasesContext.Provider>;
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const loading = userId !== null && loadedFor !== userId;
+
+  async function addCase(data) {
+    // Only the case details are sent here. The description is not.
+    const body = {
+      disputeType: data.disputeType,
+      platform: data.platform,
+      orderId: data.orderId,
+      amount: data.amount,
+      purchaseDate: data.purchaseDate,
+      name: data.name,
+    };
+    const r = await api.post("/cases", body);
+    const c = toCase(r.case);
+    setCases((list) => [c, ...list]);
+    return c;
+  }
+
+  async function setStatus(id, status) {
+    const current = cases.find((c) => c.id === id);
+    if (!current) return;
+    const r = await api.patch(`/cases/${current.dbId}`, { status });
+    setCases((list) => list.map((c) => (c.id === id ? toCase(r.case) : c)));
+  }
+
+  async function removeCase(id) {
+    const current = cases.find((c) => c.id === id);
+    if (!current) return;
+    await api.delete(`/cases/${current.dbId}`);
+    setCases((list) => list.filter((c) => c.id !== id));
+  }
+
+  return (
+    <CasesContext.Provider value={{ cases, loading, refresh, addCase, setStatus, removeCase }}>
+      {children}
+    </CasesContext.Provider>
+  );
 }
