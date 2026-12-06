@@ -4,6 +4,7 @@ from ..draft_builder import build_draft
 from ..extensions import limiter
 from ..security import current_user, error
 from ..validation import validate_draft_input
+from ..analytics import track
 
 bp = Blueprint("drafts", __name__, url_prefix="/api/v1")
 
@@ -20,6 +21,7 @@ def create_draft():
         return error("Please fix the highlighted fields", 422, fields=errors)
 
     draft = build_draft(clean)
+    track("draft_created")
 
     # Guests get the preview ONLY. The full text is never sent to them.
     if current_user() is None:

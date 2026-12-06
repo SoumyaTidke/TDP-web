@@ -52,9 +52,9 @@ def create_app(test_config=None):
 
     init_security(app)
 
-    from .routes import account, auth, cases, drafts, info, reminders, saved
+    from .routes import account, admin, auth, cases, drafts, engage, info, reminders, saved
 
-    for module in (auth, drafts, info, cases, reminders, saved, account):
+    for module in (auth, drafts, info, cases, reminders, saved, account, admin, engage):
         app.register_blueprint(module.bp)
 
     @app.errorhandler(HTTPException)
@@ -67,5 +67,11 @@ def create_app(test_config=None):
 
     with app.app_context():
         db.create_all()
+        from .content_service import seed_content
+
+        seed_content()
+        from .cli import register_cli
+
+        register_cli(app)
 
     return app

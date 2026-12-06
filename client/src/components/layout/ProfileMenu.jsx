@@ -33,6 +33,9 @@ export default function ProfileMenu() {
     { to: "/notifications", label: t("menu.notifications") },
     { to: "/profile", label: t("menu.profile") },
   ];
+    if (user.role === "admin" || user.role === "reviewer") {
+    items.push({ to: "/admin", label: "Admin" });
+  }
 
   return (
     <div className="relative" ref={ref}>

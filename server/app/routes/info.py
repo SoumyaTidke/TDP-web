@@ -1,12 +1,9 @@
 from flask import Blueprint, jsonify
 
-from ..content_data import (
-    CHANNELS,
-    CHECKLIST_COMMON,
-    CHECKLIST_SPECIFIC,
-    RIGHTS,
-    RIGHTS_REVIEWED,
-)
+from ..content_data import CHANNELS, CHECKLIST_COMMON, CHECKLIST_SPECIFIC
+from ..content_service import split_body
+from ..extensions import db
+from ..models import ContentCard
 from ..security import current_user, error
 from ..validation import DISPUTE_TYPES
 
@@ -15,7 +12,27 @@ bp = Blueprint("info", __name__, url_prefix="/api/v1")
 
 @bp.get("/rights")
 def rights():
-    return jsonify(reviewed=RIGHTS_REVIEWED, items=RIGHTS)
+    cards = (
+        db.session.execute(
+            db.select(ContentCard).filter_by(status="published").order_by(ContentCard.id)
+        )
+        .scalars()
+        .all()
+    )
+    items = []
+    for c in cards:
+        text, example = split_body(c.body)
+        items.append(
+            {
+                "id": c.slug,
+                "title": c.title,
+                "text": text,
+                "example": example,
+                "reviewed": c.reviewed_on.isoformat() if c.reviewed_on else None,
+            }
+        )
+    dates = [c.reviewed_on for c in cards if c.reviewed_on]
+    return jsonify(reviewed=min(dates).isoformat() if dates else None, items=items)
 
 
 @bp.get("/checklists/<dispute_type>")

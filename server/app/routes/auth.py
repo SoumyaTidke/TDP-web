@@ -2,6 +2,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from flask import Blueprint, jsonify, request, session
 from sqlalchemy.exc import IntegrityError
+from ..analytics import track
 
 from ..extensions import db, limiter
 from ..models import User
@@ -84,6 +85,7 @@ def register():
         return error("An account with this email already exists", 409)
 
     token = start_session(user)
+    track("registered")
     return jsonify(user=user.to_dict(), csrf=token), 201
 
 

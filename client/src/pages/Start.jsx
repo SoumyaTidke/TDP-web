@@ -74,6 +74,16 @@ export default function Start() {
   }, [state]);
 
   // Move keyboard focus to the step heading when the step changes
+    // Count one anonymous "wizard started" per browser tab session
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("cj-tracked-start")) return;
+      sessionStorage.setItem("cj-tracked-start", "1");
+    } catch (e) {
+      return;
+    }
+    api.post("/events", { name: "wizard_started" }).catch(() => {});
+  }, []);
   useEffect(() => {
     headingRef.current?.focus();
   }, [step]);

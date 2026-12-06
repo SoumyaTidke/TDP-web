@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { api } from "../lib/api";
 
 export default function Quiz() {
   const { t } = useTranslation();
@@ -25,6 +26,7 @@ export default function Quiz() {
   function next() {
     if (isLast) {
       setFinished(true);
+      api.post("/events", { name: "quiz_finished" }).catch(() => {});
     } else {
       setIndex(index + 1);
       setSelected(null);

@@ -1,0 +1,12 @@
+{
+  "s9": {
+    "feedbackTitle": "Send feedback",
+    "feedbackIntro": "Tell us what is confusing, wrong or missing.",
+    "messageLabel": "Your message",
+    "pageLabel": "Page or topic (optional)",
+    "send": "Send feedback",
+    "thanks": "Thank you. Your feedback was sent.",
+    "errMessage": "Please write at least 5 characters",
+    "privacyNote": "Do not include passwords or sensitive personal details."
+  }
+}

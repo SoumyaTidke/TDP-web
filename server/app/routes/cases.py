@@ -4,6 +4,7 @@ from ..extensions import db, limiter
 from ..models import Case, iso, utcnow
 from ..security import error, login_required
 from ..validation import STATUSES, validate_case_input
+from ..analytics import track
 
 bp = Blueprint("cases", __name__, url_prefix="/api/v1")
 
@@ -48,6 +49,7 @@ def create_case():
     )
     db.session.add(case)
     db.session.commit()
+    track("case_created")
     return jsonify(case=case_dict(case)), 201
 
 
