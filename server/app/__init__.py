@@ -10,9 +10,11 @@ from .extensions import db, limiter
 
 def _db_url():
     url = os.environ.get("DATABASE_URL", "sqlite:///c_justice.db")
-    # Render gives postgres://..., SQLAlchemy needs postgresql://
+    # Render gives postgres://..., SQLAlchemy needs a driver name: postgresql+psycopg2://
     if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
+        url = url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 def create_app(test_config=None):
