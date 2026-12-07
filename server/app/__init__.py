@@ -8,14 +8,24 @@ from werkzeug.exceptions import HTTPException
 
 from .extensions import db, limiter
 
+def _db_url():
+    url = os.environ.get("DATABASE_URL", "sqlite:///c_justice.db")
+    # Render gives postgres://..., SQLAlchemy needs postgresql://
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
 
 def create_app(test_config=None):
     load_dotenv()
     app = Flask(__name__)
+    if os.environ.get("BEHIND_PROXY", "false").lower() == "true":
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY"),
         DRAFT_KEY=os.environ.get("DRAFT_KEY"),
-        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///c_justice.db"),
+        SQLALCHEMY_DATABASE_URI=_db_url(),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
